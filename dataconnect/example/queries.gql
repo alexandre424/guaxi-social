@@ -1,0 +1,54 @@
+# Operation 1: Create a new user
+mutation CreateUser($username: String!, $email: String!, $displayName: String, $bio: String, $profilePictureUrl: String) @auth(level: PUBLIC, insecureReason: "New users need to be able to create an account.") {
+  user_insert(data: {
+    username: $username,
+    email: $email,
+    createdAt_expr: "request.time",
+    displayName: $displayName,
+    bio: $bio,
+    profilePictureUrl: $profilePictureUrl
+  }) {
+    id
+  }
+}
+
+# Operation 2: Fetch the current user's profile
+query MyProfile @auth(level: USER) {
+  user(key: {id_expr: "auth.uid"}) {
+    id
+    username
+    email
+    displayName
+    bio
+    profilePictureUrl
+    createdAt
+  }
+}
+
+# Operation 3: Create a new post by the current user
+mutation CreatePost($content: String!, $imageUrl: String) @auth(level: USER) {
+  post_insert(data: {
+    userId_expr: "auth.uid",
+    content: $content,
+    createdAt_expr: "request.time",
+    imageUrl: $imageUrl
+  }) {
+    id
+  }
+}
+
+# Operation 4: Get all posts from a specific user
+query UserPosts($userId: UUID!) @auth(level: PUBLIC, insecureReason: "This operation is safe to expose to the public as it only retrieves public post data.") {
+  posts(where: {userId: {eq: $userId}}, orderBy: [{createdAt: DESC}]) {
+    id
+    content
+    imageUrl
+    createdAt
+    user {
+      id
+      username
+      displayName
+      profilePictureUrl
+    }
+  }
+}

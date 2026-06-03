@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guaxi Admin</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-body">
+  <main id="adminLogin" class="auth-shell admin-auth">
+    <section class="auth-card">
+      <div class="brand">Guaxi Admin</div>
+      <p class="muted">Area restrita. Entre apenas com as credenciais do administrador.</p>
+      <form id="adminForm" class="auth-form">
+        <label>Email<input id="adminEmail" type="email" autocomplete="off" required></label>
+        <label>Senha<input id="adminPass" type="password" autocomplete="off" required></label>
+        <button class="primary" type="submit">Entrar no painel</button>
+      </form>
+      <a class="admin-link" href="index.html">Voltar ao site</a>
+    </section>
+  </main>
+
+  <main id="adminPanel" class="admin-panel hidden">
+    <aside class="sidebar">
+      <div class="logo">Admin</div>
+      <button data-admin-view="dash" class="nav active">Dashboard</button>
+      <button data-admin-view="users" class="nav">Contas</button>
+      <button data-admin-view="posts" class="nav">Postagens</button>
+      <button data-admin-view="orders" class="nav">Verificados</button>
+      <a href="index.html" class="nav">Site</a>
+      <button id="adminLogout" class="nav danger">Sair</button>
+    </aside>
+    <section class="admin-content">
+      <div class="admin-head">
+        <h1>Painel de controle</h1>
+        <input id="adminSearch" placeholder="Buscar usuario, email ou post">
+      </div>
+      <section id="dashAdmin" class="admin-view"></section>
+      <section id="usersAdmin" class="admin-view hidden"></section>
+      <section id="postsAdmin" class="admin-view hidden"></section>
+      <section id="ordersAdmin" class="admin-view hidden"></section>
+    </section>
+  </main>
+  <script src="admin.js"></script>
+</body>
+</html>

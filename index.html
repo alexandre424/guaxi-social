@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guaxi Social</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="google-config.js"></script>
+  <script src="cloud-config.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-storage-compat.js"></script>
+</head>
+<body>
+  <main id="auth" class="auth-shell">
+    <section class="auth-art">
+      <div class="phone">
+        <div class="story-row"><span></span><span></span><span></span><span></span></div>
+        <div class="mock-post"></div>
+        <div class="mock-grid"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <h1>Guaxi Social</h1>
+      <p>Feed, perfis, mensagens ao vivo, verificado e moderacao em uma experiencia social futurista.</p>
+    </section>
+    <section class="auth-card">
+      <div class="brand">Guaxi</div>
+      <div class="tabs">
+        <button class="active" data-auth-tab="login">Entrar</button>
+        <button data-auth-tab="register">Registrar</button>
+      </div>
+      <form id="loginForm" class="auth-form">
+        <label>Email<input id="loginEmail" type="email" required></label>
+        <label>Senha<input id="loginPassword" type="password" required></label>
+        <label class="check-row"><input id="rememberLogin" type="checkbox"> Salvar email e senha neste navegador</label>
+        <button class="primary" type="submit">Entrar no site</button>
+        <div id="googleLoginButton" class="google-slot"></div>
+        <button class="google google-fallback hidden" type="button" id="googleLogin">Continuar com Google</button>
+      </form>
+      <form id="registerForm" class="auth-form hidden">
+        <label>Nome<input id="regName" required placeholder="Seu nome"></label>
+        <label>Usuario<input id="regUsername" required placeholder="usuario"></label>
+        <label>Email<input id="regEmail" type="email" required placeholder="voce@email.com"></label>
+        <label>Senha<input id="regPassword" type="password" required placeholder="minimo 6 caracteres"></label>
+        <button class="primary" type="submit">Criar conta</button>
+        <div id="googleRegisterButton" class="google-slot"></div>
+        <button class="google google-fallback hidden" type="button" id="googleRegister">Registrar com Google</button>
+      </form>
+    </section>
+  </main>
+
+  <main id="app" class="app hidden">
+    <header class="fb-topbar">
+      <div class="fb-brand">a</div>
+      <input id="topSearch" placeholder="Pesquisar no Guaxi">
+      <nav class="fb-center-nav">
+        <button data-view="feed" class="top-nav active" title="Inicio">🏠</button>
+        <button data-view="explore" class="top-nav" title="Explorar">🔎</button>
+        <button data-view="messages" class="top-nav" title="Mensagens">💬</button>
+        <button data-view="notifications" class="top-nav" title="Notificacoes">🔔</button>
+      </nav>
+      <button data-view="profile" class="fb-me" id="topMe"></button>
+      <button id="topNewPost" class="top-action">+</button>
+      <button id="topLogout" class="top-action">Sair</button>
+    </header>
+    <aside class="sidebar">
+      <div class="logo mini-logo" title="Guaxi">G</div>
+      <button data-view="feed" class="nav active" title="Inicio"><span class="nav-ico home-ico"></span><span>Inicio</span></button>
+      <button data-view="explore" class="nav" title="Explorar"><span class="nav-ico search-ico"></span><span>Explorar</span></button>
+      <button data-view="messages" class="nav" title="Mensagens"><span class="nav-ico send-ico"></span><span>Mensagens</span><b id="unreadBadge"></b></button>
+      <button data-view="notifications" class="nav" title="Notificacoes"><span class="nav-ico bell-ico"></span><span>Notificacoes</span><b id="notifyBadge"></b></button>
+      <button id="newPostBtn" class="nav" title="Criar"><span class="nav-ico plus-ico"></span><span>Criar</span></button>
+      <button data-view="profile" class="nav" title="Perfil"><span id="sideAvatar" class="mini-avatar"></span><span>Perfil</span></button>
+      <button data-view="verified" class="nav" title="Verificado"><span class="nav-ico verify-ico"></span><span>Verificado</span></button>
+      <button id="logout" class="nav danger" title="Sair"><span class="nav-ico menu-ico"></span><span>Sair</span></button>
+      <div class="shortcut-block">
+        <h3>Atalhos</h3>
+        <button class="shortcut">Comidas desconhecidas</button>
+        <button class="shortcut">Viagens de fim de semana</button>
+        <button class="shortcut">Grupo Guaxi Talk</button>
+        <button class="shortcut">Melhores trilhas secretas</button>
+      </div>
+    </aside>
+
+    <section class="topbar">
+      <input id="globalSearch" placeholder="Pesquisar pessoas, posts e tags">
+    </section>
+
+    <section id="feedView" class="view feed-view"></section>
+    <section id="exploreView" class="view hidden"></section>
+    <section id="messagesView" class="view hidden"></section>
+    <section id="notificationsView" class="view hidden"></section>
+    <section id="profileView" class="view hidden"></section>
+    <section id="verifiedView" class="view hidden"></section>
+
+    <aside class="right-rail">
+      <div id="meCard" class="panel"></div>
+      <div class="panel">
+        <h3>Sugestoes</h3>
+        <div id="suggestions"></div>
+      </div>
+      <div class="panel">
+        <h3>Atividade</h3>
+        <div id="activity"></div>
+      </div>
+    </aside>
+    <button class="message-dock" data-view="messages"><span class="nav-ico send-ico"></span> Mensagens <span class="dock-faces">LV KR MF</span></button>
+  </main>
+
+  <dialog id="postModal">
+    <form id="postForm" class="modal-card post-create-card">
+      <button type="button" class="x" data-close>&times;</button>
+      <h2>Criar post</h2>
+      <label>Legenda<textarea id="postCaption" required placeholder="No que voce esta pensando?"></textarea></label>
+      <p class="muted">Marque pessoas escrevendo @usuario. Videos aparecem no feed de todos e podem ser baixados se voce permitir.</p>
+      <label>Tipo de midia
+        <select id="postMediaType">
+          <option value="image">Foto</option>
+          <option value="video">Video</option>
+          <option value="art">Arte gerada</option>
+        </select>
+      </label>
+      <label>Onde publicar
+        <select id="postAudience">
+          <option value="public">Feed de todos</option>
+          <option value="profile">Apenas no meu perfil</option>
+        </select>
+      </label>
+      <label>Arquivo local<input id="postFile" type="file" accept="image/*,video/*"></label>
+      <label>URL da foto ou video<input id="postImage" placeholder="https://..."></label>
+      <label class="check-row"><input id="allowDownload" type="checkbox" checked> Permitir baixar video</label>
+      <label>Ou escolha uma cor
+        <select id="postColor">
+          <option value="aurora">Guaxi</option>
+          <option value="ember">Ember</option>
+          <option value="mint">Mint</option>
+          <option value="violet">Violet</option>
+        </select>
+      </label>
+      <button class="primary" type="submit">Publicar</button>
+    </form>
+  </dialog>
+
+  <dialog id="checkoutModal">
+    <form id="checkoutForm" class="modal-card">
+      <button type="button" class="x" data-close>&times;</button>
+      <h2>Solicitar verificado</h2>
+      <p class="muted">Envie sua solicitacao apos a compra. O selo so aparece depois que o admin aprovar no painel.</p>
+      <div class="price">R$ 29,90 / mes</div>
+      <label>Metodo
+        <select id="payMethod"><option>Pix</option><option>Cartao</option><option>PayPal</option></select>
+      </label>
+      <label>Nome no pagamento<input id="payName" required></label>
+      <button class="primary" type="submit">Enviar solicitacao</button>
+    </form>
+  </dialog>
+
+  <dialog id="storyViewer">
+    <section class="story-viewer-card">
+      <button type="button" class="x" data-close>&times;</button>
+      <div id="storyViewerContent"></div>
+    </section>
+  </dialog>
+
+  <template id="postTemplate">
+    <article class="post"></article>
+  </template>
+  <input id="storyFileInput" class="hidden" type="file" accept="image/*,video/*">
+
+  <script src="app.js"></script>
+</body>
+</html>
